@@ -27,9 +27,13 @@ I'm RisenX, a vibe coder from Indonesia. I decide what to build, direct AI codin
 ![C++](https://img.shields.io/badge/C%2B%2B-dcddd8?style=for-the-badge&logo=cplusplus&logoColor=1b1c1b)
 ![Python](https://img.shields.io/badge/Python-dcddd8?style=for-the-badge&logo=python&logoColor=1b1c1b)
 ![JavaScript](https://img.shields.io/badge/JavaScript-dcddd8?style=for-the-badge&logo=javascript&logoColor=1b1c1b)
+![YOLO camera detection](https://img.shields.io/badge/YOLO_camera_detection-dcddd8?style=for-the-badge&logo=yolo&logoColor=1b1c1b)
 ![Docker](https://img.shields.io/badge/Docker-dcddd8?style=for-the-badge&logo=docker&logoColor=1b1c1b)
 ![Raspberry Pi](https://img.shields.io/badge/Raspberry_Pi-d7261e?style=for-the-badge&logo=raspberrypi&logoColor=white)
 ![ESP32](https://img.shields.io/badge/ESP32-d7261e?style=for-the-badge&logo=espressif&logoColor=white)
+![Arduino](https://img.shields.io/badge/Arduino-d7261e?style=for-the-badge&logo=arduino&logoColor=white)
+
+My YOLO camera detection and Arduino projects are in private repositories, so they are not in the table above.
 
 ## Contributions
 
