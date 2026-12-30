@@ -20,7 +20,16 @@ I'm RisenX, a vibe coder from Indonesia. I decide what to build, direct AI codin
 3. I test on the device. A passing build is not finished until it runs on the hardware.
 4. Where AI wrote most of a project, I want its README to say so.
 
-The code is mostly Rust, Go, C++, Python and JavaScript. It runs in Docker, on a Raspberry Pi or on an ESP32.
+## Tools
+
+![Rust](https://img.shields.io/badge/Rust-dcddd8?style=for-the-badge&logo=rust&logoColor=1b1c1b)
+![Go](https://img.shields.io/badge/Go-dcddd8?style=for-the-badge&logo=go&logoColor=1b1c1b)
+![C++](https://img.shields.io/badge/C%2B%2B-dcddd8?style=for-the-badge&logo=cplusplus&logoColor=1b1c1b)
+![Python](https://img.shields.io/badge/Python-dcddd8?style=for-the-badge&logo=python&logoColor=1b1c1b)
+![JavaScript](https://img.shields.io/badge/JavaScript-dcddd8?style=for-the-badge&logo=javascript&logoColor=1b1c1b)
+![Docker](https://img.shields.io/badge/Docker-dcddd8?style=for-the-badge&logo=docker&logoColor=1b1c1b)
+![Raspberry Pi](https://img.shields.io/badge/Raspberry_Pi-d7261e?style=for-the-badge&logo=raspberrypi&logoColor=white)
+![ESP32](https://img.shields.io/badge/ESP32-d7261e?style=for-the-badge&logo=espressif&logoColor=white)
 
 ## Contributions
 
@@ -28,4 +37,5 @@ The code is mostly Rust, Go, C++, Python and JavaScript. It runs in Docker, on a
 
 ## Contact
 
-I'm `risenx__` on [Instagram](https://www.instagram.com/risenx__/). My site is [risenx.my.id](https://risenx.my.id) [![Live status of risenx.my.id](https://img.shields.io/website?url=https%3A%2F%2Frisenx.my.id&up_message=online&down_message=down&label=&style=flat-square&up_color=dcddd8&down_color=d7261e)](https://risenx.my.id)
+[![Live status of risenx.my.id](https://img.shields.io/website?url=https%3A%2F%2Frisenx.my.id&up_message=online&down_message=down&label=risenx.my.id&style=for-the-badge&labelColor=1b1c1b&up_color=2ea043&down_color=d7261e)](https://risenx.my.id)
+[![Instagram: risenx__](https://img.shields.io/badge/Instagram-risenx____-dcddd8?style=for-the-badge&logo=instagram&logoColor=white&labelColor=1b1c1b)](https://www.instagram.com/risenx__/)
