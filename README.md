@@ -10,6 +10,7 @@ I'm RisenX, a vibe coder from Indonesia. I decide what to build, direct AI codin
 | [**Sop Ayam Yes!**](https://github.com/cloudrisenx/web-menu) | A restaurant's menu site, served from a Raspberry Pi 2. [See it live](https://sopayamyes.my.id/en/). | Go, Rust |
 | [**ESP32 smartwatch**](https://github.com/cloudrisenx/gamebot_esp32) | Watch firmware with phone notifications, navigation, 7 games and updates over WiFi. | C++, PlatformIO |
 | [**ESP32 Turnstile Controller**](https://github.com/cloudrisenx/ESP32-Turnstile-Controller) | Firmware for an RFID entry gate that reports scans over MQTT. | C++, ESP32 |
+| [**Trash Picker Robot**](https://github.com/cloudrisenx/Robot-Pengambil-Sampah-Manual) | A four-wheel robot that picks up trash baskets, driven with a PS2 gamepad. | C++, Arduino Mega |
 | [**Player Navidrome**](https://github.com/cloudrisenx/Player-Navidrome) | Multi-zone music, run from one web app. | Python, Navidrome, Snapcast |
 | [**Asset Inventory**](https://github.com/cloudrisenx/Project-Inventory-IT-Asset) | Tracks IT equipment with QR labels and depreciation. | Python, Docker |
 
