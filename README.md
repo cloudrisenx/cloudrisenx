@@ -33,8 +33,6 @@ I'm RisenX, a vibe coder from Indonesia. I decide what to build, direct AI codin
 ![ESP32](https://img.shields.io/badge/ESP32-d7261e?style=for-the-badge&logo=espressif&logoColor=white)
 ![Arduino](https://img.shields.io/badge/Arduino-d7261e?style=for-the-badge&logo=arduino&logoColor=white)
 
-My YOLO camera detection and Arduino projects are in private repositories, so they are not in the table above.
-
 ## Contributions
 
 <img src="https://raw.githubusercontent.com/cloudrisenx/cloudrisenx/output/city.svg" alt="My GitHub contributions over the last year on a dot-matrix panel: one column per week, with the yearly total and the busiest week in red." width="100%">
