@@ -131,7 +131,7 @@ def hero():
         cells = [cell for cell in lit if cell[0] == c]
         if cells:
             body += dots(cells, first, row, PITCH, DOT, INK, f' class="n" style="--c:{c}"')
-    body += text("Vibe coder", EDGE - 3, (led_y + srv_y + 14 * mm) / 2 + 42, 120)
+    body += text("Vibe coder", EDGE - 2, (led_y + srv_y + 14 * mm) / 2 + 30, 86)
     body += f'<circle cx="{last:g}" cy="{led_y:.1f}" r="17" fill="{LINE}"/><circle class="led" cx="{last:g}" cy="{led_y:.1f}" r="12" fill="{RED}"/>'
     # Signals leave the ESP32 and the server together, light the LED, and the name comes on. After that only the signals repeat.
     style = """<style>
