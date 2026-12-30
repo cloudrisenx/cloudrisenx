@@ -1,6 +1,7 @@
 """Draws assets/hero.svg. Run: python tools/build.py (standard library only).
 
 One device with a clear window. The two boards inside are simplified from the real ones, at the same scale.
+The server below them is a rack unit, drawn smaller to fit.
 """
 import json
 import xml.dom.minidom
@@ -91,10 +92,20 @@ def esp32():
             + boxes([(48, 10, 7.5, 8)], METAL) + boxes([(34, 10.5, 7, 7)], METAL))
 
 
+def server():
+    """Front of a two-unit rack server, 85 x 28 like the boards above: four drive bays, a vent and a power button."""
+    bays = [(5 + i * 14.5, 4, 13, 9.5) for i in range(4)]
+    return (boxes([(0, 0, 85, 28)], INK, 1.5) + boxes(bays, METAL)
+            + boxes([(x + 1.5, y + 6.5, 10, 1.2) for x, y, _, _ in bays], INK, .6)
+            + dots([(c, r) for c in range(6) for r in range(4)], 65.5, 5, 2.54, 1.3, METAL)
+            + f'<circle cx="78.2" cy="20.8" r="2.2" stroke="{METAL}" stroke-width=".9"/>')
+
+
 def hero():
     mm, pad, top, left = 3.6, 24, 56, W - EDGE - 354
     x, pi_y, esp_y = left + pad, top + pad, top + 2 * pad + 56 * mm
-    bottom = esp_y + 28 * mm + pad
+    srv_y = esp_y + 28 * mm + pad
+    bottom = srv_y + 28 * mm + pad
     lit, columns = word("RISENX")
     first, last = EDGE + DOT / 2, EDGE + DOT / 2 + (columns - 1) * PITCH
     middle = pi_y + 28 * mm
@@ -104,22 +115,25 @@ def hero():
     # Seven row lines fan out from the display connector of the Pi, one for each row of the name.
     rows = "".join(f"M{last + 14:g} {middle + i * PITCH:g}H{x - 26 - abs(i) * 9:g}l{abs(i) * 9} {-i * 9}H{x + 6:g}" for i in range(-3, 4))
     pin = f"M{x + 4.1 * mm:.1f} {esp_y + 2 * mm:.1f}H{x - 6:g}L{x - 6 - 12 * mm:.1f} {led_y:.1f}H{last:g}"
+    net = f"M{x + 2:g} {srv_y + 14 * mm:.1f}H{last + 14:g}l-14 -14V{led_y:.1f}"
     wire = f"M{last:g} {led_y:.1f}V{row + 6 * PITCH + 14:g}"
 
     body = f'<rect x="{left}" y="{top}" width="354" height="{bottom - top:.1f}" rx="{pad}" fill="{WINDOW}" stroke="{LINE}" stroke-width="3"/>'
     body += f'<rect x="{left + 5}" y="{top + 5}" width="344" height="{bottom - top - 10:.1f}" rx="{pad - 5}" stroke="{CASE}" stroke-width="3"/>'
-    body += f'<path d="{rows}{wire}{pin}" stroke="{LINE}" stroke-width="3" stroke-linejoin="round"/>'
-    body += f'<g transform="translate({x} {pi_y}) scale({mm})">{raspberry_pi()}</g><g transform="translate({x} {esp_y:.1f}) scale({mm})">{esp32()}</g>'
+    body += f'<path d="{rows}{wire}{pin}{net}" stroke="{LINE}" stroke-width="3" stroke-linejoin="round"/>'
+    body += f'<g transform="translate({x} {pi_y}) scale({mm})">{raspberry_pi()}</g><g transform="translate({x} {esp_y:.1f}) scale({mm})">{esp32()}</g><g transform="translate({x} {srv_y:.1f}) scale({mm})">{server()}</g>'
     body += text("Raspberry Pi", x + 22 * mm, pi_y + 44 * mm, 30, CASE) + text("ESP32", W - EDGE - pad, led_y + 11, 34, INK, 1)
-    body += f'<path d="{pin}" class="s" pathLength="100" stroke="{RED}" stroke-width="5" stroke-linecap="round" opacity="0"/>'
+    body += text("Self-hosted server", x + 5 * mm, srv_y + 23.5 * mm, 30, CASE)
+    for path in (pin, net):
+        body += f'<path d="{path}" class="s" pathLength="100" stroke="{RED}" stroke-width="5" stroke-linecap="round" opacity="0"/>'
     body += dots([(c, r) for c in range(columns) for r in range(7) if (c, r) not in lit], first, row, PITCH, DOT, "#cfd1cb")
     for c in range(columns):
         cells = [cell for cell in lit if cell[0] == c]
         if cells:
             body += dots(cells, first, row, PITCH, DOT, INK, f' class="n" style="--c:{c}"')
-    body += text("Vibe coder", EDGE - 2, led_y + 30, 86)
+    body += text("Vibe coder", EDGE - 3, (led_y + srv_y + 14 * mm) / 2 + 42, 120)
     body += f'<circle cx="{last:g}" cy="{led_y:.1f}" r="17" fill="{LINE}"/><circle class="led" cx="{last:g}" cy="{led_y:.1f}" r="12" fill="{RED}"/>'
-    # The signal leaves the ESP32, lights the LED, and the name comes on. After that only the signal repeats.
+    # Signals leave the ESP32 and the server together, light the LED, and the name comes on. After that only the signals repeat.
     style = """<style>
 @media (prefers-reduced-motion:no-preference){
 .s{stroke-dasharray:9 200;animation:s 7s linear infinite}
@@ -131,7 +145,7 @@ def hero():
 @keyframes n{from{opacity:.08}}
 </style>
 """
-    return panel(round(bottom + top), "RISENX, vibe coder. A light grey device whose clear window shows a Raspberry Pi and an ESP32 wired to the name.", body, style)
+    return panel(round(bottom + top), "RISENX, vibe coder. A light grey device whose clear window shows a Raspberry Pi, an ESP32 and a self-hosted server wired to the name.", body, style)
 
 
 def save(path, svg):
