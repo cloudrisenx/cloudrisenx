@@ -33,6 +33,15 @@ Most of my projects end up on a small device: a Raspberry Pi, an ESP32, or a ser
 ![Raspberry Pi](https://img.shields.io/badge/Raspberry_Pi-ff2a2a?style=for-the-badge&logo=raspberrypi&logoColor=white)
 ![ESP32](https://img.shields.io/badge/ESP32-ff2a2a?style=for-the-badge&logo=espressif&logoColor=white)
 
+## Contributions
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/cloudrisenx/cloudrisenx/output/snake-dark.svg">
+  <img src="https://raw.githubusercontent.com/cloudrisenx/cloudrisenx/output/snake-light.svg" alt="A red snake eating its way through my contribution graph" width="100%">
+</picture>
+
 ## Contact
+
+[![Status of risenx.my.id](https://img.shields.io/website?url=https%3A%2F%2Frisenx.my.id&up_message=online&down_message=down&label=risenx.my.id&style=for-the-badge&labelColor=000&up_color=2ea043&down_color=ff2a2a)](https://risenx.my.id)
 
 [risenx.my.id](https://risenx.my.id) · [Instagram](https://www.instagram.com/risenx__/)
