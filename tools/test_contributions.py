@@ -1,9 +1,10 @@
-"""Run: python tools/test_city.py"""
+"""Run: python tools/test_contributions.py"""
 import unittest
 import xml.dom.minidom
 from datetime import date, timedelta
 
-from city import HIGH, LOW, calendar, city, height
+from build import INK, RED
+from contributions import ROWS, calendar, chart
 
 
 def reply(counts, start=date(2026, 1, 1)):
@@ -14,26 +15,22 @@ def reply(counts, start=date(2026, 1, 1)):
         weekday = day.isoweekday() % 7
         if not weeks or weekday == 0:
             weeks.append({"contributionDays": []})
-        weeks[-1]["contributionDays"].append({"date": day.isoformat(), "weekday": weekday, "contributionCount": n,
-                                              "contributionLevel": "FOURTH_QUARTILE" if n else "NONE"})
+        weeks[-1]["contributionDays"].append({"date": day.isoformat(), "weekday": weekday, "contributionCount": n})
     return {"data": {"user": {"contributionsCollection": {"contributionCalendar": {
         "totalContributions": sum(counts), "weeks": weeks}}}}}
 
 
-class City(unittest.TestCase):
-    def test_draws_every_day_once(self):
-        for counts in ([0] * 365, [1] * 200 + [5000] + [0] * 164, [3]):
+class Contributions(unittest.TestCase):
+    def test_draws_every_week(self):
+        """Dots drawn for the busiest week, and for all other weeks."""
+        for counts, red, black in (([0] * 365, 0, 0), ([1] * 200 + [5000] + [0] * 164, ROWS, 29), ([3], 3, 0), ([1], 1, 0)):
             total, weeks = calendar(reply(counts))
-            svg = city(total, weeks)
+            svg = chart(total, weeks)
             xml.dom.minidom.parseString(svg)
-            self.assertEqual(svg.count('class="d"'), len(weeks))
-            self.assertEqual(svg.count("#2a0505"), int(sum(counts) > 0))  # the busiest week
-            self.assertIn(f"{sum(counts):,} contributions in the last year", svg)
-
-    def test_heights(self):
-        self.assertEqual(height(0, 0), LOW)
-        self.assertGreater(height(1, 5000), LOW)
-        self.assertEqual(height(5000, 5000), HIGH)
+            columns = [p for p in svg.split("<path") if 'stroke-width="15"' in p]
+            drawn = {color: sum(p.count("h0") for p in columns if color in p) for color in (INK, RED)}
+            self.assertEqual(drawn, {INK: black, RED: red})
+            self.assertIn(f"{total:,} contribution{'' if total == 1 else 's'} in the last year", svg)
 
     def test_refuses_bad_replies(self):
         for bad in ({"errors": [{"message": "x"}]}, {"data": {"user": None}}, {"message": "Bad credentials"}, reply([])):
