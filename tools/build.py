@@ -2,8 +2,10 @@
 
 One device with a clear window. The two boards inside are simplified from the real ones, at the same scale.
 The server below them is a rack unit, drawn smaller to fit.
+On the left a person types: every keystroke runs along the trace and then lights one dot of the name.
 """
 import json
+import random
 import xml.dom.minidom
 from pathlib import Path
 
@@ -101,6 +103,69 @@ def server():
             + f'<circle cx="78.2" cy="20.8" r="2.2" stroke="{METAL}" stroke-width=".9"/>')
 
 
+def near(x, y, a, b):
+    """Distance from a point to the line between a and b."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    k = max(0, min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / ((dx * dx + dy * dy) or 1)))
+    return ((x - a[0] - k * dx) ** 2 + (y - a[1] - k * dy) ** 2) ** .5
+
+
+SCREEN = (76, 37)  # dots across and down on the dark display
+CABLE = 44  # the column where the keyboard's trace goes up
+
+
+def person(hand):
+    """A hooded coder at a desk, seen from the side, as {(column, row): color}. hand is 0 or 1, for the two hand positions."""
+    grid = {}
+
+    def limb(color, width, *points, gap=0):
+        for x in range(SCREEN[0]):
+            for y in range(SCREEN[1]):
+                d = min(near(x, y, a, b) for a, b in zip(points, points[1:]))
+                if d <= width:
+                    grid[x, y] = color
+                elif d <= width + gap:
+                    grid.pop((x, y), None)
+
+    dim, mid = "#5d605d", "#8d908b"
+    limb(dim, .6, (6, 14), (8, 30), (20, 30))  # chair
+    limb(dim, .6, (14, 31), (14, 35), (8, 36), (20, 36))
+    limb(mid, 1.6, (15, 27), (28, 27), (28, 35), (31, 35))  # leg
+    limb(mid, 4.1, (14.5, 25), (17, 15))  # hoodie
+    limb(CASE, 4.6, (18.6, 7), (19.6, 7), gap=1)  # hood, falling onto the shoulders
+    limb(CASE, 2.2, (16, 9.5), (17.5, 12))
+    limb(INK, 3.2, (21.6, 8), (22.4, 8.4))  # the opening of the hood
+    limb(mid, 1.9, (21.6, 7.6), (21.8, 9.4))  # face
+    limb(RED, .5, (20, 7), (24, 7))  # visor
+    limb(RED, .5, (21, 8), (24, 8))
+    limb(dim, .5, (25, 24), (74, 24))  # desk
+    limb(dim, .5, (71, 25), (71, 36))
+    limb(mid, .5, (31, 22), (CABLE - 3, 22))  # keyboard
+    limb(CASE, 1.5, (18, 16), (21.5, 21.4), (31, 19.4), gap=1)  # arm
+    for y in range(12, 18):  # nothing of the hoodie shows in front of the arm
+        for x in range(20, 25):
+            if grid.get((x, y)) == mid:
+                del grid[x, y]
+    limb(CASE, .8, (32, 19), (35, 20 + hand))
+    limb(CASE, .5, (36, 20 - hand), (37, 21 - hand))
+    limb(dim, .5, (60, 20), (60, 23), (56, 23), (64, 23))  # monitor
+    limb(dim, .5, (48, 2), (73, 2), (73, 19), (48, 19), (48, 2))
+    return grid
+
+
+def code():
+    """Lines of code on the monitor, as short runs of dots in typing order."""
+    lines = ["4 7", "2+6 3", "4+3 5 4", "4+8 2", "2+4 6 3", "2+3", "7 4 3"]
+    out = []
+    for i, line in enumerate(lines):
+        indent, _, runs = line.rpartition("+")
+        x = 51 + int(indent or 0)
+        for run in map(int, runs.split()):
+            out.append([(x + k, 4 + 2 * i) for k in range(run)])
+            x += run + 1
+    return out
+
+
 def hero():
     mm, pad, top, left = 3.6, 24, 56, W - EDGE - 354
     x, pi_y, esp_y = left + pad, top + pad, top + 2 * pad + 56 * mm
@@ -111,41 +176,117 @@ def hero():
     middle = pi_y + 28 * mm
     row = middle - 3 * PITCH
     led_y = esp_y + 14 * mm
+    bus = row + 6 * PITCH + 27
+    show_y, show_w, pitch = bus + 18, 552, 7
+    show_h = bottom - show_y
+    sx, sy = EDGE + (show_w - (SCREEN[0] - 1) * pitch) / 2, show_y + (show_h - (SCREEN[1] - 1) * pitch) / 2
 
     # Seven row lines fan out from the display connector of the Pi, one for each row of the name.
-    rows = "".join(f"M{last + 14:g} {middle + i * PITCH:g}H{x - 26 - abs(i) * 9:g}l{abs(i) * 9} {-i * 9}H{x + 6:g}" for i in range(-3, 4))
-    pin = f"M{x + 4.1 * mm:.1f} {esp_y + 2 * mm:.1f}H{x - 6:g}L{x - 6 - 12 * mm:.1f} {led_y:.1f}H{last:g}"
-    net = f"M{x + 2:g} {srv_y + 14 * mm:.1f}H{last + 14:g}l-14 -14V{led_y:.1f}"
-    wire = f"M{last:g} {led_y:.1f}V{row + 6 * PITCH + 14:g}"
+    rows = [f"M{last + 14:g} {middle + i * PITCH:g}H{x - 26 - abs(i) * 9:g}l{abs(i) * 9} {-i * 9}H{x + 6:g}" for i in range(-3, 4)]
+    pin = f"M{last:g} {led_y:.1f}H{x - 6 - 12 * mm:.1f}L{x - 6:g} {esp_y + 2 * mm:.1f}H{x + 4.1 * mm:.1f}"
+    net = f"M{last:g} {led_y:.1f}V{srv_y + 14 * mm - 14:.1f}l14 14H{x + 2:g}"
+    # One trace from the keyboard to a bus under the name, and from there one line to each column.
+    cable = sx + CABLE * pitch
+    keyboard = f"M{sx + (CABLE - 3) * pitch:g} {sy + 22 * pitch:g}h{pitch}L{cable:g} {sy + 20 * pitch:g}V{bus + 9:g}"
+
+    def trace(c, y):
+        cx = first + c * PITCH
+        turn = 9 if cx > cable else -9
+        if abs(cx - cable) < 18:
+            return f"{keyboard}L{cx:g} {bus - 9:g}V{y:g}"
+        return f"{keyboard}l{turn} -9H{cx - turn:g}l{turn} -9V{y:g}"
+
+    used = sorted({c for c, _ in lit})
+    stubs = "".join(f"M{first + c * PITCH:g} {bus:g}V{row + 6 * PITCH + 14:g}" for c in used)
+    stubs += f"M{first:g} {bus:g}H{last:g}V{led_y:.1f}"
 
     body = f'<rect x="{left}" y="{top}" width="354" height="{bottom - top:.1f}" rx="{pad}" fill="{WINDOW}" stroke="{LINE}" stroke-width="3"/>'
     body += f'<rect x="{left + 5}" y="{top + 5}" width="344" height="{bottom - top - 10:.1f}" rx="{pad - 5}" stroke="{CASE}" stroke-width="3"/>'
-    body += f'<path d="{rows}{wire}{pin}{net}" stroke="{LINE}" stroke-width="3" stroke-linejoin="round"/>'
+    body += f'<path d="{"".join(rows)}{stubs}{pin}{net}M{cable:g} {bus:g}v24" stroke="{LINE}" stroke-width="3" stroke-linejoin="round"/>'
     body += f'<g transform="translate({x} {pi_y}) scale({mm})">{raspberry_pi()}</g><g transform="translate({x} {esp_y:.1f}) scale({mm})">{esp32()}</g><g transform="translate({x} {srv_y:.1f}) scale({mm})">{server()}</g>'
     body += text("Raspberry Pi", x + 22 * mm, pi_y + 44 * mm, 30, CASE) + text("ESP32", W - EDGE - pad, led_y + 11, 34, INK, 1)
     body += text("Self-hosted server", x + 5 * mm, srv_y + 23.5 * mm, 30, CASE)
-    for path in (pin, net):
-        body += f'<path d="{path}" class="s" pathLength="100" stroke="{RED}" stroke-width="5" stroke-linecap="round" opacity="0"/>'
+
+    # Keystrokes: uneven like real typing, with a breath between letters.
+    rhythm, clock, strokes, previous = random.Random(4), .5, [], None
+    for c, r in sorted(lit):
+        if previous is not None and c - previous > 1:
+            clock += .2
+        strokes.append((c, r, clock))
+        clock += rhythm.uniform(.06, .1)
+        previous = c
+    run, hold, wipe = .24, 4.2, .45  # seconds: signal on its way, name complete, name cleared
+    done = clock + run
+    clear = done + hold
+    loop = clear + wipe + .4
+    at = lambda t: f"{100 * t / loop:.2f}%"
+    frames = []
+
+    def keyframes(name, on, off, start="", settle=""):
+        """Hidden until on, shown until off."""
+        pop = f"{at(on + .01)}{{opacity:1;{start}}}{at(on + .2)}{{{settle}}}" if start else f"{at(on + .01)}{{opacity:1}}"
+        frames.append(f"@keyframes {name}{{0%,{at(on)}{{opacity:0}}{pop}{at(off)}{{opacity:1}}{at(off + .03)},to{{opacity:0}}}}")
+
+    # The display
+    body += f'<rect x="{EDGE}" y="{show_y:g}" width="{show_w}" height="{show_h:.1f}" rx="{pad}" fill="{INK}"/>'
+    body += f'<path d="{keyboard}" stroke="#5d605d" stroke-width="2" stroke-linejoin="round"/>'
+    poses = [person(0), person(1)]
+    still = {cell: color for cell, color in poses[0].items() if poses[1].get(cell) == color}
+    code_runs = code()
+    taken = set(poses[0]) | set(poses[1])
+    clear_of = lambda c, r: not (c in (CABLE - 1, CABLE, CABLE + 1) and r <= 22)
+    body += dots([(c, r) for c in range(SCREEN[0]) for r in range(SCREEN[1]) if (c, r) not in taken and clear_of(c, r)], sx, sy, pitch, 4, "#2c2f2d")
+
+    def draw(grid, extra=""):
+        return "".join(dots([cell for cell in sorted(grid) if grid[cell] == color], sx, sy, pitch, 5.6, color, extra) for color in sorted(set(grid.values())))
+
+    body += draw(still)
+    for n, pose in enumerate(poses):
+        moving = {cell: color for cell, color in pose.items() if cell not in still}
+        body += f'<g class="h{n}" opacity="{1 - n}">{draw(moving)}</g>'
+    # The hand moves on every keystroke, then rests.
+    for n in (0, 1):
+        steps = "".join(f"{at(t)}{{opacity:{int(i % 2 != n)}}}" for i, (_, _, t) in enumerate(strokes))
+        frames.append(f"@keyframes h{n}{{0%{{opacity:{1 - n}}}{steps}{at(clock)},to{{opacity:{1 - n}}}}}")
+    for i, cells in enumerate(code_runs):
+        keyframes(f"c{i}", strokes[i * len(strokes) // len(code_runs)][2], clear)
+        body += dots(cells, sx, sy, pitch, 5.6, "#8d908b" if i % 3 else CASE, f' class="k" style="animation-name:c{i}"')
+
+    # The name: the signal runs first, then its dot comes on in red and turns black.
     body += dots([(c, r) for c in range(columns) for r in range(7) if (c, r) not in lit], first, row, PITCH, DOT, "#cfd1cb")
-    for c in range(columns):
-        cells = [cell for cell in lit if cell[0] == c]
-        if cells:
-            body += dots(cells, first, row, PITCH, DOT, INK, f' class="n" style="--c:{c}"')
-    body += text("Vibe coder", EDGE - 2, (led_y + srv_y + 14 * mm) / 2 + 30, 86)
-    body += f'<circle cx="{last:g}" cy="{led_y:.1f}" r="17" fill="{LINE}"/><circle class="led" cx="{last:g}" cy="{led_y:.1f}" r="12" fill="{RED}"/>'
-    # Signals leave the ESP32 and the server together, light the LED, and the name comes on. After that only the signals repeat.
-    style = """<style>
-@media (prefers-reduced-motion:no-preference){
-.s{stroke-dasharray:9 200;animation:s 7s linear infinite}
-.led{animation:led 7s linear infinite}
-.n{animation:n .16s linear backwards;animation-delay:calc(1.05s + var(--c)*16ms)}
-}
-@keyframes s{0%,4%{stroke-dashoffset:0;opacity:0}5%{opacity:1}14%{stroke-dashoffset:-91;opacity:1}15%,100%{stroke-dashoffset:-91;opacity:0}}
-@keyframes led{0%,13.9%{opacity:.15}14.5%,99%{opacity:1}100%{opacity:.15}}
-@keyframes n{from{opacity:.08}}
+    body += dots(lit, first, row, PITCH, DOT, "#cfd1cb")
+    signal = f'stroke="{RED}" stroke-width="5" stroke-linejoin="round" opacity="0" pathLength="100"'
+    for c, r, t in strokes:
+        body += f'<path class="s" style="animation-delay:{t:.2f}s" d="{trace(c, row + r * PITCH)}" {signal}/>'
+    for i, (c, r, t) in enumerate(strokes):
+        keyframes(f"d{i}", t + run, clear + wipe * c / columns, f"stroke:{RED};stroke-width:20", f"stroke:{INK};stroke-width:{DOT}")
+        body += dots([(c, r)], first, row, PITCH, DOT, INK, f' class="k" style="animation-name:d{i}"')
+
+    # When the name is complete it goes out to the boards.
+    for path in rows:
+        body += f'<path class="s e" style="animation-delay:{done + .15:.2f}s" d="{path}" {signal}/>'
+    for path in (pin, net):
+        body += f'<path class="s e" style="animation-delay:{done + .3:.2f}s" d="{path}" {signal}/>'
+    body += f'<circle cx="{last:g}" cy="{led_y:.1f}" r="17" fill="{LINE}"/><circle cx="{last:g}" cy="{led_y:.1f}" r="12" fill="#6d2a26"/>'
+    keyframes("led", done + .2, clear)
+    body += f'<circle class="k" style="animation-name:led" cx="{last:g}" cy="{led_y:.1f}" r="12" fill="{RED}"/>'
+
+    base = f"{loop:.2f}s linear infinite"
+    signals = "".join(f"@keyframes {name}{{0%{{stroke-dashoffset:35;opacity:1}}{at(length)}{{stroke-dashoffset:-100;opacity:1}}{at(length + .01)},to{{stroke-dashoffset:-100;opacity:0}}}}"
+                      for name, length in (("s", run), ("e", .55)))
+    # Without motion the drawing shows the finished name.
+    style = f"""<style>
+@media (prefers-reduced-motion:no-preference){{
+.k{{animation:{base}}}
+.s{{stroke-dasharray:35 200;animation:s {base} backwards}}
+.s.e{{animation-name:e}}
+.h0{{animation:h0 {loop:.2f}s step-end infinite}}.h1{{animation:h1 {loop:.2f}s step-end infinite}}
+}}
+{signals}
+{chr(10).join(frames)}
 </style>
 """
-    return panel(round(bottom + top), "RISENX, vibe coder. A light grey device whose clear window shows a Raspberry Pi, an ESP32 and a self-hosted server wired to the name.", body, style)
+    return panel(round(bottom + top), "RISENX. A person in a hood types at a desk, and every keystroke runs along a trace and lights one dot of the name. Beside it, a Raspberry Pi, an ESP32 and a self-hosted server are wired to the name.", body, style)
 
 
 def save(path, svg):
