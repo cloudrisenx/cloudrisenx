@@ -1,4 +1,4 @@
-<p><img src="assets/hero.svg" alt="RISENX in dots. A person in a hood types at a desk, and every keystroke runs along a trace and lights one dot of the name. Beside it, a Raspberry Pi, an ESP32 and a self-hosted server." width="100%"></p>
+<p><img src="assets/hero.svg" alt="RISENX. A person with headphones, seen from behind, types code at a desk by a window with a red night skyline. Beside it, a self-hosted server draws the empty dots of the name, a Raspberry Pi picks a dot for every keystroke and an ESP32 lights it." width="100%"></p>
 
 I'm RisenX, a vibe coder from Indonesia. I decide what to build, direct AI coding agents to write most of the code, then run the result and fix what breaks. Most of my projects end up on hardware I set up myself: a Raspberry Pi, an ESP32 or a self-hosted server.
 
